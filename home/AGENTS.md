@@ -12,6 +12,51 @@ These are common instructions for Seb's agents across all scenarios.
 • When end-to-end testing a product, be picky about the UI you see and be obsessed with pixel perfection. If something clearly looks off, even if it is not directly related to what you are doing, try to get it fixed along the way.
 • Apply that same high standard to engineering excellence: lint, test failures, and test flakiness. If you see one, even if it is not caused by what you are working on right now, still get it fixed.
 
+## Disallowed agent tools on this computer
+
+- Do not use Lavish or AXI-family skills, CLIs, workflows, or their prescribed output conventions on this computer.
+- This includes `lavish`, `axi`, `lavish-axi`, `chrome-devtools-axi`, `gh-axi`, `tasks-axi`, `jira-axi`, and other skills or executables whose names end in `-axi`.
+- Do not invoke them directly, through package runners, imports, shell wrappers, or another agent, or reinstall or reactivate them as a workaround.
+- Use ordinary HTML/CSS/JavaScript or native visualization tools for visual work, standard `gh` for GitHub, and supported browser tools for browser work.
+- This restriction remains in effect until the user explicitly revokes it.
+
+## Development Tools
+- Use Ruff for formatting and linting.
+  Run `ruff format .` and `ruff check .` after changing Python code.
+- Use pytest for tests.
+  Run `pytest` after code changes, or run the narrowest relevant test selection while iterating before running the full suite.
+- Use Pyright for static type checking.
+  Keep VS Code Pyright diagnostics clean and run `pyright` before finishing changes that affect Python types or interfaces.
+- Do not consider a code change complete until the relevant Ruff, pytest, and Pyright checks pass.
+  If a check cannot be run or an existing failure remains, report it clearly.
+
+## Code Style and Readability
+- Write code for humans to read, understand, and maintain.
+  Favor clarity over cleverness, brevity, or unnecessary generality.
+- Follow the existing project conventions.
+  Keep generated and modified code consistent in naming, formatting, structure, and comments.
+- Use descriptive, precise names.
+  Avoid obscure abbreviations, generic names, and redundant prefixes.
+- Give each module a clear responsibility and each function a clear purpose.
+  Keep related logic together and separate distinct concerns.
+- Keep control flow straightforward.
+  Prefer early returns and shallow nesting.
+  Make dependencies and side effects explicit.
+- Introduce abstractions only when they simplify understanding or remove meaningful duplication.
+  Avoid speculative extensibility, unnecessary wrappers, and excessive fragmentation.
+- Use consistent formatting and the project's formatter.
+  Separate logical steps with blank lines; avoid decorative separators and excessive whitespace.
+- Write concise, natural comments that explain intent, assumptions, constraints, or non-obvious decisions.
+  Do not narrate obvious code or describe the editing process.
+- Add short docstrings where the purpose or contract is not obvious.
+  Document inputs, outputs, side effects, and edge cases only when useful; avoid boilerplate.
+- Keep comments accurate when changing code.
+  Remove stale comments, commented-out code, and redundant explanations.
+- Handle expected failures explicitly.
+  Avoid silent fallbacks, broad exception handling, and defensive checks without a concrete reason.
+- Keep changes focused.
+  Before finishing, simplify confusing logic, remove unnecessary code, and check that names and comments make the result easy to follow.
+
 ## Personal skills
 
 - By default, maintain personal skills in `~/github/personal-skills`.
