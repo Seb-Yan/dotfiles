@@ -25,3 +25,9 @@ __pycache__/
 
 # Writable Claude settings contain machine-specific policy and hooks
 /home/.claude/settings.json
+
+# Local backup and Orca-managed Pi extensions
+/home/.claude/settings.json.bak
+/home/.pi/agent/extensions/orca-agent-status.ts
+/home/.pi/agent/extensions/orca-prefill.ts
+/home/.pi/agent/extensions/orca-titlebar-spinner.ts
