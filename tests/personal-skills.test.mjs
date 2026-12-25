@@ -45,3 +45,31 @@ test('sync follows the catalog and preserves unrelated installs', t => {
   assert.equal(fs.readlinkSync(path.join(claude, 'second')), path.join(source, 'second'));
   for (const dir of [shared, claude]) assert(!fs.readdirSync(dir).includes('first'));
 });
+
+test('links created through a canonical checkout survive sync and retire with their entry', t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'skills-alias-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const repo = path.join(home, 'checkout');
+  const shared = path.join(home, '.agents/skills');
+  fs.mkdirSync(path.join(home, 'github'));
+  fs.mkdirSync(shared, { recursive: true });
+  fs.symlinkSync(repo, path.join(home, 'github/personal-skills'));
+  const catalog = ['first', 'second'].map(name => ({ name, path: '.agents/skills/' + name }));
+  for (const entry of catalog) {
+    fs.mkdirSync(path.join(repo, entry.path), { recursive: true });
+    fs.writeFileSync(path.join(repo, entry.path, 'SKILL.md'), entry.name);
+  }
+  const link = path.join(shared, 'first');
+  fs.symlinkSync(fs.realpathSync(path.join(repo, catalog[0].path)), link);
+  function sync(skills) {
+    fs.writeFileSync(path.join(repo, 'skills.json'), JSON.stringify({ schema_version: 1, skills }));
+    const result = spawnSync(process.execPath, [script], { env: { HOME: home }, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stderr, '');
+  }
+  sync(catalog);
+  assert(fs.existsSync(link));
+  fs.rmSync(path.join(repo, catalog[0].path), { recursive: true });
+  sync(catalog.slice(1));
+  assert(!fs.lstatSync(link, { throwIfNoEntry: false }));
+});

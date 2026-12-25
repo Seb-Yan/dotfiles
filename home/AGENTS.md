@@ -12,6 +12,16 @@ These are common instructions for Seb's agents across all scenarios.
 • When end-to-end testing a product, be picky about the UI you see and be obsessed with pixel perfection. If something clearly looks off, even if it is not directly related to what you are doing, try to get it fixed along the way.
 • Apply that same high standard to engineering excellence: lint, test failures, and test flakiness. If you see one, even if it is not caused by what you are working on right now, still get it fixed.
 
+## Personal skills
+
+- By default, maintain personal skills in `~/github/personal-skills`.
+- Before creating, editing, renaming or removing a personal skill, read that repository's `AGENTS.md` and follow its catalog, verification and commit workflow.
+- Create skills with `node ~/github/personal-skills/scripts/create.mjs <name>` from any working directory, including when using skill-creator.
+- Edit the repository source and let managed links expose it to clients.
+- If the checkout is missing, report it instead of creating a standalone client copy.
+- Keep provider skills with their provider, environment integrations in dotfiles and explicitly project-specific skills in their project.
+- Keep credentials, session histories and private runtime data outside skill repositories.
+
 ## Seb's Opinions
 When you are working on something that would benefit from being informed by Seb's viewpoints, read ~/OPINIONS.md to understand his views before proceeding.
 
