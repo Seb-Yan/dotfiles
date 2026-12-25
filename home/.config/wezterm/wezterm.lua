@@ -10,6 +10,7 @@ local is_macos = wezterm.target_triple:lower():find("darwin") ~= nil
 config.color_scheme = "rose-pine-moon"
 config.max_fps = 120
 config.font = wezterm.font("Hack Nerd Font", { weight = "Regular" })
+config.adjust_window_size_when_changing_font_size = false
 
 config.enable_tab_bar = true
 config.hide_tab_bar_if_only_one_tab = true
@@ -245,14 +246,14 @@ config.keys = {
 if is_windows then
 	config.win32_system_backdrop = "Acrylic"
 	config.window_background_opacity = 0.7
-	config.window_frame.font_size = 10.0
+	config.window_frame.font_size = 12.0
 end
 
 if is_macos then
 	config.window_background_opacity = 0.8
 	config.macos_window_background_blur = 50
-	config.font_size = 15.0
-	config.window_frame.font_size = 13.0
+	config.font_size = 12.0
+	config.window_frame.font_size = 12.0
 end
 
 return config

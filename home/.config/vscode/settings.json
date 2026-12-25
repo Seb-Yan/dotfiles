@@ -57,5 +57,28 @@
     "explorer.confirmDelete": true,
     "explorer.confirmDragAndDrop": true,
     "claudeCode.preferredLocation": "panel",
-    "terminal.integrated.initialHint": false
+    "terminal.integrated.initialHint": false,
+    "chat.defaultLocation": "panel",
+    "workbench.panel.defaultLocation": "right",
+    "editor.fontSize": 12,
+    "terminal.integrated.fontSize": 12,
+    "debug.console.fontSize": 12,
+    "chat.editor.fontSize": 12,
+    "chat.inputFontSize": 12,
+    "markdown.preview.fontSize": 12,
+    "notebook.output.fontSize": 12,
+    "scm.inputFontSize": 12,
+    "workbench.panel.showLabels": false,
+    "terminal.integrated.mouseWheelScrollSensitivity": 3,
+    "terminal.integrated.macOptionClickForcesSelection": true,
+    "terminal.integrated.gpuAcceleration": "off",
+    "chat.viewSessions.orientation": "stacked",
+    "liveHtmlPreview.previewTheme": "auto",
+    "[cpp]": {
+        "editor.wordBasedSuggestions": "off",
+        "editor.semanticHighlighting.enabled": true,
+        "editor.stickyScroll.defaultModel": "foldingProviderModel",
+        "editor.suggest.insertMode": "replace"
+    },
+    "editor.accessibilitySupport": "off"
 }
