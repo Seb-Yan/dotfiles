@@ -492,6 +492,18 @@ in
       args = [ "server" "--env-file" slackCopilotEnvFile ];
     };
   };
+  # Cursor CLI reads this global MCP config automatically; the CLI-owned
+  # ~/.cursor/cli-config.json and everything else under ~/.cursor stays local.
+  home.file.".cursor/mcp.json".text = builtins.toJSON {
+    mcpServers.outlook = {
+      command = "outlook-mcp";
+      args = [ "server" ];
+    };
+    mcpServers."slack-copilot" = {
+      command = "slack-copilot-mcp";
+      args = [ "server" "--env-file" slackCopilotEnvFile ];
+    };
+  };
 
   # Read the optional private catalog at runtime, outside the Nix store.
   home.activation.syncPersonalSkills = lib.hm.dag.entryAfter [ "linkGeneration" ] ''

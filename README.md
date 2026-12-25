@@ -21,7 +21,7 @@ Running the switch builds:
 - Shell (zsh, aliases, starship prompt)
 - Editor (Neovim config with the rose-pine moon theme)
 - Terminal (WezTerm config with the rose-pine moon theme and dimmed unfocused windows)
-- Agent configs (Claude, Codex, opencode all share one AGENTS.md)
+- Agent configs (Claude, Codex, opencode, Gemini, and Pi all share one AGENTS.md; Cursor CLI shares the same skills and MCP servers)
 - DeepSeek Harness (`dsh`), pinned and installed by Home Manager through pnpm
 - Optional Pi theme and local extensions, generic UI settings and model overrides, plus two deliberately pinned third-party Pi packages
 
@@ -118,7 +118,8 @@ If you don't use it, just remove it from `brews` in your copy.
 
 **Heads-up:**
 
-- `home/AGENTS.md` is my personal agent policy, and `home.nix` installs it for Claude, Codex, and opencode.
+- `home/AGENTS.md` is my personal agent policy, and `home.nix` installs it for Claude, Codex, opencode, Gemini, and Pi.
+  This configuration relies on project instructions for Cursor CLI.
   If you clone this repo, you'd silently inherit my agent instructions - edit or delete `home/AGENTS.md` if you don't want that.
 - The `cc` and `co` shell aliases in `home.nix` are high-agency shortcuts: `claude --dangerously-skip-permissions` and `codex --full-auto`.
   They're convenient for me, but know what they do before you use them.
@@ -131,7 +132,7 @@ If you don't use it, just remove it from `brews` in your copy.
 - `home.nix` - user-level config: shell, packages, prompt, and the symlinks described below.
 - `rebuild.sh` - re-applies the config after the first switch.
   Run this every time you make a change.
-- `home/` - the actual config files that get symlinked into place; the sections below explain the shared symlink model and Pi's narrower selective setup.
+- `home/` - the actual config files that get linked into place; the sections below explain the shared symlink model, Pi's narrower selective setup, and Cursor CLI's shared MCP wiring.
 
 ## How the symlinks work
 
@@ -197,6 +198,17 @@ The version and commit are immutable pins, so Pi does not move them during packa
 Both packages execute with your full user permissions and must be trusted like any other executable code. The compaction package is experimental, sends the relevant OpenAI compaction and continuity data to OpenAI, and upstream declares the stale peer range `>=0.80.9 <0.81.0`; this exact immutable ref was locally proven to load and perform remote compaction on Pi 0.82.0. Do not treat that proof as a guarantee for a different Pi version or a different package ref.
 
 Home Manager deliberately does not manage `~/.pi/agent` itself, or Pi authentication, sessions, trust decisions, caches, npm/git package trees, or any other runtime state. The model overrides contain no credentials or endpoint settings, do not choose a default model, and only take effect after you authenticate Pi yourself. This remains an additive post-video layer: it does not install Pi, a launcher, or package source code into this repository.
+
+## Optional Cursor CLI configuration
+
+Cursor CLI is an opt-in CLI, not a dependency this repository vendors.
+Follow the [Cursor CLI installation instructions](https://cursor.com/docs/cli/installation) and verify the installation with `agent --version`.
+
+Home Manager owns one repository-authored Cursor file, `~/.cursor/mcp.json`, generated with the same shared Outlook and Slack MCP servers that Claude, Codex, opencode, and Gemini get.
+Cursor CLI loads that global MCP config automatically, and it also loads skills from `~/.agents/skills/`, so the shared skill directory this repo already installs works with no extra wiring.
+
+Home Manager deliberately does not manage `~/.cursor/cli-config.json` or anything else under `~/.cursor`.
+The CLI owns that file and writes model selection, permission choices, and authentication caches into it, so it stays local and unmanaged like Pi's runtime state.
 
 ## Notes
 
