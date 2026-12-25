@@ -15,7 +15,7 @@
   system.stateVersion = 6;
   system.defaults = {
     NSGlobalDomain = {
-      AppleInterfaceStyle = "Dark";
+      # Leave appearance under macOS automatic scheduling.
       KeyRepeat = 2;          # fast key repeat
       InitialKeyRepeat = 15;  # short delay before repeat
       _HIHideMenuBar = true;  # auto-hide the menu bar
@@ -27,6 +27,12 @@
       NSAutomaticQuoteSubstitutionEnabled = false;
       NSNavPanelExpandedStateForSaveMode = true;
       NSNavPanelExpandedStateForSaveMode2 = true;
+    };
+    CustomUserPreferences."com.stablyai.orca" = {
+      ApplePressAndHoldEnabled = false;
+      AppleTextDirection = 1;
+      NSForceRightToLeftWritingDirection = false;
+      NSTreatUnknownArgumentsAsOpen = false;
     };
     dock.autohide = true;
     finder = {
@@ -45,12 +51,14 @@
   homebrew = {
     enable = true;
     onActivation.cleanup = "zap";  # remove anything not listed here
-    onActivation.autoUpdate = true;
+    onActivation.autoUpdate = false;
+    taps = [ "stablyai/orca" ];
     onActivation.extraFlags = [ "--force" ];
     brews = [
       "apache-arrow"
       "autoconf"
       "awscli"
+      "bat"
       "btop"
       "c-blosc"
       "cmake"
@@ -58,6 +66,7 @@
       "git"
       "git-lfs"
       "glow"
+      "grip"
       "gsl"
       "hdf5"
       "htop"
@@ -65,7 +74,9 @@
       "libpq"
       "lua-language-server"
       "marksman"
+      "mas"
       "mdcat"
+      "merve"
       "mole"
       "mysql"
       "neovim"
@@ -76,6 +87,7 @@
       "python@3.11"
       "rclone"
       "redis"
+      "simdjson"
       "ta-lib"
       "tectonic"
       "telnet"
@@ -87,11 +99,12 @@
     casks = [
       "amethyst"
       "antigravity-cli"
-      "claude-code"
+      "claude-code@latest"
       "codex"
       "font-hack-nerd-font"
       "ngrok"
       "opensuperwhisper"
+      "stablyai/orca/orca"
       "orbstack"
       "session-manager-plugin"
       "stats"

@@ -18,7 +18,12 @@ fi
 echo "==> Step 2: symlink this repo to ~/.dotfiles"
 # home.nix resolves its mkOutOfStoreSymlink paths through ~/.dotfiles, so this
 # has to exist before the first switch or the build will fail to find them.
-ln -sfn "$DIR" ~/.dotfiles
+if [[ ! -e "$HOME/.dotfiles" && ! -L "$HOME/.dotfiles" ]]; then
+  ln -s "$DIR" "$HOME/.dotfiles"
+elif [[ ! "$DIR" -ef "$HOME/.dotfiles" ]]; then
+  echo "Unexpected ~/.dotfiles target" >&2
+  exit 1
+fi
 
 echo "==> Step 3: personalize the configured username"
 # Do this before any sudo call: sudo resets $USER to root, so whoami has to
@@ -61,6 +66,7 @@ echo "==> Step 4: first darwin-rebuild switch (pinned to nix-darwin-26.05)"
 NIX_BIN="$(command -v nix)"
 # "mac" is the flake host label - if you renamed it, change it in flake.nix
 # and rebuild.sh too.
+/usr/bin/ruby "$DIR/scripts/preflight.rb"
 sudo "$NIX_BIN" run github:nix-darwin/nix-darwin/nix-darwin-26.05#darwin-rebuild -- \
   switch --flake ~/.dotfiles#mac
 # If this still fails with "nix: command not found", open a new terminal

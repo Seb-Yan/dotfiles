@@ -105,7 +105,7 @@ let
       ${lib.escapeShellArg "${deepseekHarnessInstallDir}/node_modules/@deepseek-ai/dsh/lib/bin.js"} \
       "$@"
   '';
-  claudeBin = "${config.home.homeDirectory}/.local/bin/claude";
+  claudeBin = "/opt/homebrew/bin/claude";
   codexBin = "/opt/homebrew/bin/codex";
 in
 
@@ -599,21 +599,8 @@ in
   home.activation.configurePersonalMcps = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     export PATH=${lib.escapeShellArg (lib.makeBinPath [ pkgs.nodejs_22 ])}:"$PATH"
 
-    if [ -x ${lib.escapeShellArg claudeBin} ]; then
-      run ${lib.escapeShellArg claudeBin} mcp remove --scope user outlook >/dev/null 2>&1 || true
-      run ${lib.escapeShellArg claudeBin} mcp add --scope user outlook -- outlook-mcp server
-      run ${lib.escapeShellArg claudeBin} mcp remove --scope user slack-copilot >/dev/null 2>&1 || true
-      run ${lib.escapeShellArg claudeBin} mcp add --scope user slack-copilot -- \
-        slack-copilot-mcp server --env-file ${lib.escapeShellArg slackCopilotEnvFile}
-    fi
-
-    if [ -x ${lib.escapeShellArg codexBin} ]; then
-      run ${lib.escapeShellArg codexBin} mcp remove outlook >/dev/null 2>&1 || true
-      run ${lib.escapeShellArg codexBin} mcp add outlook -- outlook-mcp server
-      run ${lib.escapeShellArg codexBin} mcp remove slack-copilot >/dev/null 2>&1 || true
-      run ${lib.escapeShellArg codexBin} mcp add slack-copilot -- \
-        slack-copilot-mcp server --env-file ${lib.escapeShellArg slackCopilotEnvFile}
-    fi
+    run ${pkgs.nodejs_22}/bin/node ${lib.escapeShellArg "${dotfiles}/scripts/ensure-mcps.mjs"} \
+      ${lib.escapeShellArg claudeBin} ${lib.escapeShellArg codexBin} ${lib.escapeShellArg slackCopilotEnvFile}
   '';
 
   home.activation.prepareSlackConfiguration = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

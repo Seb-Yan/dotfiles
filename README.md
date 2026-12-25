@@ -15,7 +15,7 @@ If you find a bug, please open a GitHub Issue using the bug report template.
 
 Running the switch builds:
 
-- System settings (dark mode, key repeat, dock, Finder, trackpad)
+- System settings (key repeat, dock, Finder, trackpad)
 - Homebrew apps (casks and CLI tools)
 - Nix user packages (ripgrep, fd, fzf, jq, lazygit, Neovim, Hack Nerd Font)
 - Shell (zsh, aliases, starship prompt)
@@ -72,7 +72,21 @@ If you renamed the host label in "Make it yours", substitute your label for `mac
 
 ## Daily use
 
-Edit the config files in place, then apply:
+Run the standalone preflight before switching.
+It evaluates the flake without building or activating the system.
+
+```sh
+/usr/bin/ruby scripts/preflight.rb
+```
+
+The rebuild wrapper checks before building and again before switching.
+It blocks unexpected package removal, tap removal, unmanaged Home Manager targets and unexpected LaunchAgent labels.
+It reports defaults changes and missing local configuration for review.
+Homebrew can still evict cached downloads.
+Update Homebrew metadata separately and repeat the preview after any package change.
+A raw `darwin-rebuild switch` bypasses these checks.
+
+After review, apply the configuration with the wrapper.
 
 ```sh
 ./rebuild.sh
@@ -108,7 +122,7 @@ programs.git = {
 
 **Homebrew cleanup warning:** `configuration.nix` sets `homebrew.onActivation.cleanup = "zap"`.
 That means every time you switch, Homebrew removes any package or cask on your machine that isn't listed in the `brews` and `casks` arrays in `configuration.nix`.
-If you already have Homebrew stuff installed that isn't in that list, the first switch will uninstall it.
+The wrappers abort when the preview identifies removals.
 Read through `brews` and `casks` before you run `bootstrap.sh` or `rebuild.sh` for the first time, and add anything you want to keep.
 The first switch also lets `nix-homebrew` migrate an existing Apple Silicon Homebrew installation into Nix management while preserving its installed packages.
 
@@ -146,6 +160,20 @@ Home Manager seeds `home/.claude/settings.json` from `home/.claude/settings.base
 Claude uses the local file through the existing symlink.
 Keep machine-specific permissions and Orca hooks in the ignored file.
 Review changes to the shared template separately and apply them manually to existing installations.
+
+## Orca and agent integrations
+
+The Homebrew tap `stablyai/orca` supplies the fully qualified `stablyai/orca/orca` cask, the desktop app and the `orca` CLI.
+The application domain `com.stablyai.orca` holds keyboard and text-direction preferences.
+Launch the app on a new Mac to initialize its user profile and provider integrations.
+Orca manages its own extensions, agent hooks and bundled skills.
+Keep `~/.orca` and `~/Library/Application Support/Orca` in a private machine backup.
+They contain local sessions, bot state and authentication material.
+Never import live databases into the public checkout.
+Personal skills are deployed separately as described below.
+
+Home Manager uses Homebrew's `claude-code@latest` and Codex for MCP registration.
+Existing custom registrations are preserved and missing ones are added.
 
 ## Optional personal skills
 
