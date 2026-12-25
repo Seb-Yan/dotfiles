@@ -2,6 +2,8 @@
 
 let
   dotfiles = "${config.home.homeDirectory}/.dotfiles";
+  personalSkillsRoot = "${config.home.homeDirectory}/github/personal-skills";
+  syncPersonalSkills = "${dotfiles}/scripts/sync-personal-skills.mjs";
   vscodeBin = "/opt/homebrew/bin/code";
   vscodeExtensions = [
     "ms-python.python"
@@ -493,6 +495,21 @@ in
     mcpServers."slack-copilot" = {
       command = "slack-copilot-mcp";
       args = [ "server" "--env-file" slackCopilotEnvFile ];
+    };
+  };
+
+  # Read the optional private catalog at runtime, outside the Nix store.
+  home.activation.syncPersonalSkills = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run ${pkgs.nodejs_22}/bin/node ${lib.escapeShellArg syncPersonalSkills}
+  '';
+
+  launchd.agents.sync-personal-skills = {
+    enable = true;
+    config = {
+      ProgramArguments = [ "${pkgs.nodejs_22}/bin/node" syncPersonalSkills ];
+      RunAtLoad = true;
+      WatchPaths = [ personalSkillsRoot "${personalSkillsRoot}/skills.json" ];
+      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/sync-personal-skills.log";
     };
   };
 

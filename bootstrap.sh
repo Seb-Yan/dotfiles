@@ -43,6 +43,12 @@ else
   echo "    flake.nix already matches \"$REAL_USER\", nothing to do."
 fi
 
+# Private repositories are opt-in. Never reset or pull an existing checkout.
+if [[ -n "${PERSONAL_SKILLS_URL:-}" && ! -e "$HOME/github/personal-skills" ]]; then
+  mkdir -p "$HOME/github"
+  git clone -- "$PERSONAL_SKILLS_URL" "$HOME/github/personal-skills"
+fi
+
 echo "==> Step 4: first darwin-rebuild switch (pinned to nix-darwin-26.05)"
 # darwin-rebuild doesn't exist yet on a fresh machine, so run it straight
 # from the flake this once. After this, rebuild.sh works normally.
