@@ -420,10 +420,6 @@ in
   home.file.".claude/hooks/bash-guard.sh".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/hooks/bash-guard.sh";
 
-  home.file.".agents/skills/adaptive-professional-communication".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.agents/skills/adaptive-professional-communication";
-  home.file.".claude/skills/adaptive-professional-communication".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.agents/skills/adaptive-professional-communication";
   home.file.".agents/skills/outlook-mail".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.agents/skills/outlook-mail";
   home.file.".claude/skills/outlook-mail".source =
@@ -436,23 +432,9 @@ in
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.agents/skills/wezterm-workspace-manager";
   home.file.".claude/skills/wezterm-workspace-manager".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.agents/skills/wezterm-workspace-manager";
-  home.file.".agents/skills/latex-tikz-flowcharts".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.agents/skills/latex-tikz-flowcharts";
-  home.file.".claude/skills/latex-tikz-flowcharts".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.agents/skills/latex-tikz-flowcharts";
-  home.file.".agents/skills/beamer".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.agents/skills/beamer";
-  home.file.".claude/skills/beamer".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.agents/skills/beamer";
 
   home.file.".claude/skills/github-multi-account/SKILL.md".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/skills/github-multi-account/SKILL.md";
-  home.file.".claude/skills/setup-bitbucket-mirror/SKILL.md".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/skills/setup-bitbucket-mirror/SKILL.md";
-  home.file.".claude/skills/setup-dev-trunk/SKILL.md".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/skills/setup-dev-trunk/SKILL.md";
-  home.file.".claude/skills/ship-pr/SKILL.md".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/skills/ship-pr/SKILL.md";
 
   home.file.".config/opencode/opencode.json".text = builtins.toJSON {
     "$schema" = "https://opencode.ai/config.json";
