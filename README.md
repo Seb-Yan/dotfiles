@@ -140,6 +140,13 @@ The files under `home/` are the real files - editing them here is editing your l
 `home.nix` uses `mkOutOfStoreSymlink` to point paths like `~/.config/nvim` straight at `home/.config/nvim` in this repo, so the two never drift out of sync.
 You only run `./rebuild.sh` when you change something that isn't just a symlinked file, like a package list or a system default.
 
+## Claude settings
+
+Home Manager seeds `home/.claude/settings.json` from `home/.claude/settings.base.json` only when the local file is absent.
+Claude uses the local file through the existing symlink.
+Keep machine-specific permissions and Orca hooks in the ignored file.
+Review changes to the shared template separately and apply them manually to existing installations.
+
 ## Optional personal skills
 
 Clone your trusted skills repository at `~/github/personal-skills` or run `PERSONAL_SKILLS_URL=<your-repo-url> ./bootstrap.sh` with Git access configured.

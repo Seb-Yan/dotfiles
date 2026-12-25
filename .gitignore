@@ -22,3 +22,6 @@ __pycache__/
 
 # no-mistakes local validation state - never commit in this public repo
 .no-mistakes/
+
+# Writable Claude settings contain machine-specific policy and hooks
+/home/.claude/settings.json

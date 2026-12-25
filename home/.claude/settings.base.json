@@ -118,7 +118,7 @@
       "npx -y gh-axi *"
     ]
   },
-  "effortLevel": "xhigh",
+  "effortLevel": "medium",
   "tui": "fullscreen",
   "voice": {
     "enabled": true,
@@ -138,5 +138,11 @@
       "Piping downloaded/remote content directly into a shell interpreter"
     ]
   },
-  "voiceEnabled": true
+  "voiceEnabled": true,
+  "model": "opus",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "xhigh"
+    }
+  }
 }

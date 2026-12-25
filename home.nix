@@ -397,6 +397,13 @@ in
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/nvim";
   home.file.".config/herdr".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/herdr";
+  # Claude and Orca write hooks and machine-specific permissions to this file.
+  home.activation.seedClaudeSettings = lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ] ''
+    settings=${lib.escapeShellArg "${dotfiles}/home/.claude/settings.json"}
+    if [[ ! -e "$settings" && ! -L "$settings" ]]; then
+      run ${pkgs.coreutils}/bin/install -m 600 ${./home/.claude/settings.base.json} "$settings"
+    fi
+  '';
   home.file.".claude/settings.json".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/settings.json";
 
