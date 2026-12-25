@@ -95,6 +95,41 @@ After review, apply the configuration with the wrapper.
 That's it.
 No separate build-and-copy step.
 
+## Recovery and rollback
+
+The rebuild and bootstrap wrappers require a verified private backup before activation.
+The rebuild wrapper does this after the non-activating build.
+Backups require 10 GiB free and may need more for large profiles.
+Keep the recovery directory private, since configuration and session data may contain credentials.
+Backups remain on this Mac under `~/.local/state/darwin-recovery` and are never pruned automatically.
+
+```sh
+/usr/bin/ruby scripts/recovery.rb backup
+/usr/bin/ruby scripts/recovery.rb baseline
+/usr/bin/ruby scripts/recovery.rb verify "$snapshot"
+/usr/bin/ruby scripts/recovery.rb stage "$baseline"
+./rollback.sh --check 56
+```
+
+Use the absolute directory printed by the backup command for `$snapshot` or `$baseline`.
+A baseline captures the reviewed working sources and evaluated Brewfile only after preflight and checks against the running system and user software paths.
+It does not create a Nix generation.
+Staging verifies the baseline and copies both available repository trees to a fresh private review directory.
+Compare these against the current checkouts, restore reviewed changes and run preflight again before using the rebuild wrapper.
+Never put the application backup directory into a flake or Git.
+For data recovery, stop the relevant app and preserve current data before restoring selected files.
+Prefer the consistent database copies in `data/sqlite` over the live-file copies in `data/home` and keep old WAL and SHM files separate.
+Open applications may change between file copies.
+The snapshot excludes sockets and does not cover Keychain, all project trees or a full disk failure.
+
+The rollback wrapper defaults to checking the preceding generation.
+Only `./rollback.sh --apply NUMBER` can activate an earlier generation.
+It requires a verified recovery point for the target, checks the target activation and Brewfile, backs up current state and repeats the checks before switching.
+If the target is unsafe or unavailable, use the staged baseline procedure instead.
+Raw rollback bypasses these safeguards.
+Switching a generation leaves live Git checkouts and user data in place.
+An activation failure can still require manual recovery.
+
 ## Make it yours
 
 This repo is mine.

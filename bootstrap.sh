@@ -67,6 +67,8 @@ NIX_BIN="$(command -v nix)"
 # "mac" is the flake host label - if you renamed it, change it in flake.nix
 # and rebuild.sh too.
 /usr/bin/ruby "$DIR/scripts/preflight.rb"
+/usr/bin/ruby "$DIR/scripts/recovery.rb" backup
+/usr/bin/ruby "$DIR/scripts/preflight.rb"
 sudo "$NIX_BIN" run github:nix-darwin/nix-darwin/nix-darwin-26.05#darwin-rebuild -- \
   switch --flake ~/.dotfiles#mac
 # If this still fails with "nix: command not found", open a new terminal
