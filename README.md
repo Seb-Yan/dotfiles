@@ -22,6 +22,7 @@ Running the switch builds:
 - Editor (Neovim config with the rose-pine moon theme)
 - Terminal (WezTerm config with the rose-pine moon theme and dimmed unfocused windows)
 - Agent configs (Claude, Codex, opencode all share one AGENTS.md)
+- DeepSeek Harness (`dsh`), pinned and installed by Home Manager through pnpm
 - Optional Pi theme and local extensions, generic UI settings and model overrides, plus two deliberately pinned third-party Pi packages
 
 ## Prerequisites
@@ -149,6 +150,18 @@ Removing a catalog entry removes only matching links into this checkout.
 A missing checkout is skipped.
 Run `node ~/.dotfiles/scripts/sync-personal-skills.mjs` to sync immediately or diagnose conflicts.
 Check `~/Library/Logs/sync-personal-skills.log` for background errors.
+
+## DeepSeek Harness
+
+Home Manager installs the official DeepSeek Harness command as `dsh`, pinned to `@deepseek-ai/dsh@0.1.0-rc.7`.
+The first `./rebuild.sh` installs its npm dependency tree with a hoisted layout under `~/.local/share/deepseek-harness`.
+Later rebuilds skip the install while the pinned version and layout revision are present.
+The Nix-managed `dsh` wrapper starts the official CLI with the Node internal-loader flag required by this release's HMR service.
+Run `dsh web` from a project directory to start its local browser interface, or run `dsh --help` for the profile commands.
+
+DeepSeek Harness is currently an upstream developer preview and may introduce compatibility-breaking changes.
+Home Manager manages only the pinned executable installation.
+Harness credentials, sessions, profiles, plugins, and other runtime state remain under `~/.dsh` and are not stored in this public repository.
 
 ## Optional Pi configuration
 

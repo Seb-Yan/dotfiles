@@ -95,6 +95,16 @@ let
   slackCopilotMcp = pkgs.callPackage ./packages/slack-copilot-mcp/package.nix { };
   slackCopilotConfigDir = "${config.home.homeDirectory}/.config/slack-copilot";
   slackCopilotEnvFile = "${slackCopilotConfigDir}/env";
+  deepseekHarnessVersion = "0.1.0-rc.7";
+  deepseekHarnessPackage = "@deepseek-ai/dsh@${deepseekHarnessVersion}";
+  deepseekHarnessInstallRevision = "hoisted-v1";
+  deepseekHarnessInstallDir = "${config.home.homeDirectory}/.local/share/deepseek-harness";
+  deepseekHarnessPnpmHome = "${config.home.homeDirectory}/.local/share/pnpm";
+  deepseekHarnessCli = pkgs.writeShellScriptBin "dsh" ''
+    exec ${pkgs.nodejs_22}/bin/node --expose-internals \
+      ${lib.escapeShellArg "${deepseekHarnessInstallDir}/node_modules/@deepseek-ai/dsh/lib/bin.js"} \
+      "$@"
+  '';
   claudeBin = "${config.home.homeDirectory}/.local/bin/claude";
   codexBin = "/opt/homebrew/bin/codex";
 in
@@ -122,6 +132,7 @@ in
     rustup
     uv
     nodejs_22
+    pnpm_11
     gh
     htop
     btop
@@ -146,6 +157,7 @@ in
     outlookMcp
     slackAgentGateway
     slackCopilotMcp
+    deepseekHarnessCli
   ];
   fonts.fontconfig.enable = true;
   home.sessionVariables = {
@@ -156,6 +168,7 @@ in
     "${config.home.homeDirectory}/.local/bin"
     "${config.home.homeDirectory}/.cargo/bin"
     "${config.home.homeDirectory}/.npm-global/bin"
+    "${deepseekHarnessPnpmHome}/bin"
   ];
 
   programs.npm = {
@@ -505,6 +518,62 @@ in
       done
     else
       echo "warning: VS Code CLI not found at ${vscodeBin}; extensions will be installed on the next rebuild"
+    fi
+  '';
+
+  home.activation.installDeepseekHarness = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [[ -z "''${DRY_RUN_CMD:-}" ]]; then
+      (
+        export PNPM_HOME=${lib.escapeShellArg deepseekHarnessPnpmHome}
+        export PATH="${pkgs.pnpm_11}/bin:${pkgs.nodejs_22}/bin:$PATH"
+        export CI=true
+        export NODE_NO_WARNINGS=1
+
+        install_dir=${lib.escapeShellArg deepseekHarnessInstallDir}
+        package_json="$install_dir/node_modules/@deepseek-ai/dsh/package.json"
+        revision_file="$install_dir/.dotfiles-install-revision"
+        installed_version=""
+        installed_revision=""
+        if [ -f "$package_json" ]; then
+          installed_version=$(${pkgs.nodejs_22}/bin/node -p \
+            'require(process.argv[1]).version' "$package_json" 2>/dev/null || true)
+        fi
+        if [ -f "$revision_file" ]; then
+          installed_revision=$(<"$revision_file")
+        fi
+
+        if [ "$installed_version" != ${lib.escapeShellArg deepseekHarnessVersion} ] || \
+           [ "$installed_revision" != ${lib.escapeShellArg deepseekHarnessInstallRevision} ]; then
+          mkdir -p "$install_dir"
+          # dsh dynamically imports plugins by package name, which requires a
+          # hoisted dependency tree. Its HMR also needs --expose-internals, supplied
+          # by the Nix-managed wrapper above.
+          ${pkgs.pnpm_11}/bin/pnpm add --dir="$install_dir" --save-exact \
+            --ignore-scripts \
+            --config.node-linker=hoisted \
+            --network-concurrency=1 \
+            --child-concurrency=1 \
+            ${lib.escapeShellArg deepseekHarnessPackage}
+
+          installed_version=$(${pkgs.nodejs_22}/bin/node -p \
+            'require(process.argv[1]).version' "$package_json" 2>/dev/null || true)
+        fi
+
+        if [ "$installed_version" != ${lib.escapeShellArg deepseekHarnessVersion} ] || \
+           [ ! -e "$install_dir/node_modules/@deepseek-ai/cordis-plugin-timer" ] || \
+           [ ! -e "$install_dir/node_modules/@deepseek-ai/dsh-llm" ] || \
+           [ ! -e "$install_dir/node_modules/@deepseek-ai/dsh-session" ]; then
+          echo "DeepSeek Harness installation failed or has a non-hoisted plugin tree" >&2
+          exit 1
+        fi
+
+        if [ "$installed_revision" != ${lib.escapeShellArg deepseekHarnessInstallRevision} ]; then
+          printf '%s\n' ${lib.escapeShellArg deepseekHarnessInstallRevision} > "$revision_file"
+        fi
+        mkdir -p "$PNPM_HOME/bin"
+        ln -sfn ${lib.escapeShellArg "${deepseekHarnessCli}/bin/dsh"} "$PNPM_HOME/bin/dsh"
+        ${deepseekHarnessCli}/bin/dsh --version >/dev/null
+      )
     fi
   '';
 
