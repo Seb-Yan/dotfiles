@@ -210,6 +210,27 @@ Personal skills are deployed separately as described below.
 Home Manager uses Homebrew's `claude-code@latest` and Codex for MCP registration.
 Existing custom registrations are preserved and missing ones are added.
 
+## Optional private configuration
+
+Sign in with GitHub CLI as the owner of a private GitHub repository named `dotfiles-private`.
+Run the following from the root of this Git checkout to provision it independently of the macOS rebuild.
+
+```bash
+./scripts/setup-private.sh YOUR_GITHUB_LOGIN
+```
+
+For a fresh Mac with GitHub CLI already available, use `DOTFILES_PRIVATE_OWNER=YOUR_GITHUB_LOGIN ./bootstrap.sh`.
+Omit the variable to skip this step.
+On Linux use the standalone script.
+The script checks repository visibility and clones into the ignored `private/` directory with a repository-specific Git credential helper.
+It leaves the active GitHub account unchanged.
+Subsequent runs verify the checkout without fetching updates or changing files.
+Use `git -C private status` and `git -C private pull --ff-only` to inspect and update it deliberately.
+
+The two repositories have independent commits, remotes and backups.
+Never force-add `private` to the outer repository or reference private files from Nix builds.
+Provisioning the checkout does not apply its contents or restore any runtime data.
+
 ## Optional personal skills
 
 Clone your trusted skills repository at `~/github/personal-skills` or run `PERSONAL_SKILLS_URL=<your-repo-url> ./bootstrap.sh` with Git access configured.

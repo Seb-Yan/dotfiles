@@ -49,6 +49,10 @@ else
 fi
 
 # Private repositories are opt-in. Never reset or pull an existing checkout.
+if [[ -n "${DOTFILES_PRIVATE_OWNER:-}" ]]; then
+  "$DIR/scripts/setup-private.sh" "$DOTFILES_PRIVATE_OWNER"
+fi
+
 if [[ -n "${PERSONAL_SKILLS_URL:-}" && ! -e "$HOME/github/personal-skills" ]]; then
   mkdir -p "$HOME/github"
   git clone -- "$PERSONAL_SKILLS_URL" "$HOME/github/personal-skills"

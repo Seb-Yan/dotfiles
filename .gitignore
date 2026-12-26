@@ -31,3 +31,6 @@ __pycache__/
 /home/.pi/agent/extensions/orca-agent-status.ts
 /home/.pi/agent/extensions/orca-prefill.ts
 /home/.pi/agent/extensions/orca-titlebar-spinner.ts
+
+# Independent private checkout, including a misplaced symlink.
+/private
